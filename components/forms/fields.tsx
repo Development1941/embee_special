@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, type InputHTMLAttributes, type ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -61,10 +60,10 @@ export function Group({ title, children }: { title: string; children: ReactNode 
 export function ContactFields({ org }: { org: string }) {
   return (
     <Group title="About you">
-      <Field label={org} name="organisation" required autoComplete="organization" wide />
-      <Field label="Your name" name="name" required autoComplete="name" />
-      <Field label="City" name="city" required autoComplete="address-level2" />
-      <Field label="Email" name="email" type="email" required autoComplete="email" />
+      <Field label={org} name="organisation" required autoComplete="organization" maxLength={200} wide />
+      <Field label="Your name" name="name" required autoComplete="name" maxLength={200} />
+      <Field label="City" name="city" required autoComplete="address-level2" maxLength={100} />
+      <Field label="Email" name="email" type="email" required autoComplete="email" maxLength={200} />
       <Field
         label="Phone"
         name="phone"
@@ -73,6 +72,17 @@ export function ContactFields({ org }: { org: string }) {
         autoComplete="tel"
         pattern="[0-9+\-\s\(\)]{8,18}"
         title="Enter a phone number, for example +91 98765 43210"
+      />
+      <Field
+        label="Create a password"
+        name="password"
+        type="password"
+        required
+        minLength={8}
+        maxLength={128}
+        autoComplete="new-password"
+        hint="At least 8 characters. You will use this to sign in."
+        wide
       />
     </Group>
   );
@@ -87,41 +97,11 @@ export function Consent({ children }: { children: ReactNode }) {
   );
 }
 
-export function saveRegistration(kind: string, form: HTMLFormElement, extra: object = {}) {
-  const data = new FormData(form);
-  const record: Record<string, unknown> = { ...extra, savedAt: new Date().toISOString() };
-  for (const key of new Set(data.keys())) {
-    const values = data.getAll(key);
-    record[key] = values.length > 1 ? values : values[0];
-  }
-  try {
-    localStorage.setItem(`embee-registration-${kind}`, JSON.stringify(record));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function Done({ title, next }: { title: string; next: string[] }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+export function FormError({ message }: { message: string }) {
+  if (!message) return null;
   return (
-    <div className="card done">
-      <h2 ref={ref} tabIndex={-1}>
-        {title}
-      </h2>
-      <p>What happens next:</p>
-      <ol>
-        {next.map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ol>
-      <p className="fine">
-        Preview only: your details are kept in this browser and have not been sent to Embee.
-      </p>
-      <Link href="/" className="btn btn-primary">
-        Back to home
-      </Link>
-    </div>
+    <p className="error" role="alert">
+      {message}
+    </p>
   );
 }

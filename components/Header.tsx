@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SignOut } from "./platform/Actions";
 
 const links = [
   { href: "/#process", label: "How it works" },
@@ -11,7 +12,7 @@ const links = [
   { href: "/questions", label: "Questions" },
 ];
 
-export default function Header() {
+export default function Header({ home }: { home?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -52,9 +53,23 @@ export default function Header() {
               {l.label}
             </Link>
           ))}
-          <Link href="/register" className="btn btn-light btn-sm" onClick={() => setOpen(false)}>
-            Register
-          </Link>
+          {home ? (
+            <>
+              <SignOut />
+              <Link href={home} className="btn btn-light btn-sm" onClick={() => setOpen(false)}>
+                {home === "/admin" ? "Admin" : "Dashboard"}
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/login" aria-current={pathname === "/login" ? "page" : undefined} onClick={() => setOpen(false)}>
+                Sign in
+              </Link>
+              <Link href="/register" className="btn btn-light btn-sm" onClick={() => setOpen(false)}>
+                Register
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

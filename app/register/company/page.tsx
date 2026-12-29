@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import CompanyForm from "@/components/forms/CompanyForm";
 import PageHead from "@/components/PageHead";
+import { redirectIfSignedIn } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Register your company" };
 
@@ -11,6 +12,7 @@ export default async function CompanyPage({
 }) {
   const { situation } = await searchParams;
   const initial = typeof situation === "string" ? situation : "";
+  await redirectIfSignedIn(initial);
   return (
     <>
       <PageHead title="Register your company">

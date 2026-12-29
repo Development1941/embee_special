@@ -2,37 +2,25 @@
 
 import { useState, type FormEvent } from "react";
 import { situations } from "@/lib/content";
-import { Consent, ContactFields, Done, Field, Group, saveRegistration } from "./fields";
+import { Consent, ContactFields, Field, FormError, Group } from "./fields";
+import { useSubmit } from "./submit";
 
 export default function FundForm() {
-  const [done, setDone] = useState(false);
   const [min, setMin] = useState("");
   const [max, setMax] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
-  const [error, setError] = useState("");
+  const { send, busy, error, setError } = useSubmit();
 
-  if (done)
-    return (
-      <Done
-        title="Your fund is registered"
-        next={[
-          "Embee reviews and approves your fund.",
-          "You sign an NDA.",
-          "You are invited to checked cases that fit your size and situations.",
-        ]}
-      />
-    );
-
-  const toggle = (id: string) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (Number(max) < Number(min)) return setError("The largest ticket must be at least the smallest.");
     if (!picked.length) return setError("Choose at least one situation you fund.");
-    setError("");
-    saveRegistration("fund", e.currentTarget, { situations: picked });
-    setDone(true);
+    const data = new FormData(e.currentTarget);
+    data.set("role", "fund");
+    for (const id of picked) data.append("situations", id);
+    send("/api/register", data);
   };
 
   return (
@@ -67,13 +55,7 @@ export default function FundForm() {
           </span>
           <div className="chips">
             {situations.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="chip"
-                aria-pressed={picked.includes(s.id)}
-                onClick={() => toggle(s.id)}
-              >
+              <button key={s.id} type="button" className="chip" aria-pressed={picked.includes(s.id)} onClick={() => toggle(s.id)}>
                 {s.name}
               </button>
             ))}
@@ -81,13 +63,9 @@ export default function FundForm() {
         </div>
       </Group>
       <Consent>I understand that access to cases requires approval and a signed NDA.</Consent>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <button className="btn btn-primary" type="submit">
-        Register your fund
+      <FormError message={error} />
+      <button className="btn btn-primary" type="submit" disabled={busy}>
+        {busy ? "Registering…" : "Register your fund"}
       </button>
     </form>
   );

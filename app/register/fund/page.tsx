@@ -1,10 +1,12 @@
+import { redirectIfSignedIn } from "@/lib/auth";
 import type { Metadata } from "next";
 import FundForm from "@/components/forms/FundForm";
 import PageHead from "@/components/PageHead";
 
 export const metadata: Metadata = { title: "Register your fund" };
 
-export default function FundPage() {
+export default async function FundPage() {
+  await redirectIfSignedIn();
   return (
     <>
       <PageHead title="Register your fund">

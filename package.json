@@ -2,11 +2,15 @@
   "name": "embee-special-situations",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "create-admin": "node --no-warnings scripts/create-admin.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
