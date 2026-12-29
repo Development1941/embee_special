@@ -2,6 +2,7 @@ import { authed, fail, ok, parseId, readForm } from "@/lib/api";
 import { statuses } from "@/lib/case";
 import { findCase, text } from "@/lib/cases";
 import { db } from "@/lib/db";
+import { rememberCase } from "@/lib/demoSession";
 
 export function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return authed(req, ["admin"], async (user) => {
@@ -15,6 +16,7 @@ export function POST(req: Request, { params }: { params: Promise<{ id: string }>
     db()
       .prepare("UPDATE cases SET status = ?, review_note = ?, updated_at = datetime('now') WHERE id = ?")
       .run(status, note, row.id);
+    await rememberCase(row.id);
     return ok();
   });
 }

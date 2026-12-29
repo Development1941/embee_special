@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { demoMode } from "@/lib/demoSession";
 import PageHead from "@/components/PageHead";
 import CaseDetail from "@/components/platform/CaseDetail";
 import { parseId } from "@/lib/api";
@@ -21,7 +22,10 @@ const messages: Record<string, string> = {
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser(["company", "firm"]);
   const row = findCase(parseId((await params).id), user);
-  if (!row) notFound();
+  if (!row) {
+    if (demoMode) redirect("/dashboard");
+    notFound();
+  }
   const editable = canEdit(row);
   return (
     <>

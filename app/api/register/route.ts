@@ -55,7 +55,6 @@ export function POST(req: Request) {
           .run(role, organisation, name, city, email, phone, hash, JSON.stringify(profile)).lastInsertRowid,
       );
 
-    let userId: number;
     let next = "/dashboard";
     if (firstCase) {
       const r = withFiles(transaction, files, () => {
@@ -63,12 +62,11 @@ export function POST(req: Request) {
         const caseId = insertCase(id, firstCase);
         return { caseId, result: { id, caseId } };
       });
-      userId = r.id;
+      await createSession(r.id, r.caseId);
       next = `/dashboard/cases/${r.caseId}`;
     } else {
-      userId = insertUser();
+      await createSession(insertUser());
     }
-    await createSession(userId);
     return ok({ next });
   });
 }

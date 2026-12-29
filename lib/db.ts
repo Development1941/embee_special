@@ -18,10 +18,13 @@ function seedDemo(conn: DatabaseSync) {
     firm: { practice: "Investment bank or debt advisor", volume: "5" },
     fund: { minTicket: 10, maxTicket: 100, situations: ["one-time-settlement", "lender-takeover"] },
   };
+  let hash = "";
   for (const a of demoAccounts) {
     if (conn.prepare("SELECT 1 FROM users WHERE email = ?").get(a.email)) continue;
-    const salt = randomBytes(16);
-    const hash = `${salt.toString("hex")}:${scryptSync(DEMO_PASSWORD, salt, 64).toString("hex")}`;
+    if (!hash) {
+      const salt = randomBytes(16);
+      hash = `${salt.toString("hex")}:${scryptSync(DEMO_PASSWORD, salt, 64).toString("hex")}`;
+    }
     const { lastInsertRowid } = conn
       .prepare(
         `INSERT INTO users (role, organisation, name, city, email, phone, password_hash, profile, approved)

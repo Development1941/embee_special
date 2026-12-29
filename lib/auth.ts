@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
+import { demoMode, demoUserId, endDemoSession, startDemoSession } from "./demoSession";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 const COOKIE = "embee_session";
@@ -40,7 +41,8 @@ export async function verifyPassword(password: string, stored: string) {
 
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export async function createSession(userId: number) {
+export async function createSession(userId: number, caseId?: number) {
+  if (demoMode) return startDemoSession(userId, caseId);
   const token = randomBytes(32).toString("hex");
   const now = Date.now();
   db().prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
@@ -57,6 +59,7 @@ export async function createSession(userId: number) {
 }
 
 export async function destroySession() {
+  if (demoMode) return endDemoSession();
   const store = await cookies();
   const token = store.get(COOKIE)?.value;
   if (token) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(digest(token));
@@ -64,6 +67,11 @@ export async function destroySession() {
 }
 
 export async function currentUser(): Promise<User | null> {
+  if (demoMode) {
+    const id = await demoUserId();
+    const user = id && db().prepare(`SELECT ${userColumns} FROM users WHERE id = ?`).get(id);
+    return user ? ({ ...user } as User) : null;
+  }
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const row = db()

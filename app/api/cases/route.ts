@@ -1,6 +1,7 @@
 import { authed, ok, readForm } from "@/lib/api";
 import { insertCase, parseCase, readFiles, withFiles } from "@/lib/cases";
 import { transaction } from "@/lib/db";
+import { rememberCase } from "@/lib/demoSession";
 
 export function POST(req: Request) {
   return authed(req, ["company", "firm"], async (user) => {
@@ -11,6 +12,7 @@ export function POST(req: Request) {
       const caseId = insertCase(user.id, input);
       return { caseId, result: caseId };
     });
+    await rememberCase(id);
     return ok({ next: `/dashboard/cases/${id}` });
   });
 }

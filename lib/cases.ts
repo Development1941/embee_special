@@ -13,6 +13,7 @@ import {
   type CaseInput,
 } from "./case";
 import { db, uploadDir } from "./db";
+import { demoCaseId, demoMode } from "./demoSession";
 
 export type CaseRow = {
   id: number;
@@ -99,10 +100,10 @@ const caseValues = (c: CaseInput) => [
 export function insertCase(ownerId: number, c: CaseInput) {
   const r = db()
     .prepare(
-      `INSERT INTO cases (owner_id, company, situation, amount, deadline, revenue, security, promoter, orders, repayment, score)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO cases (id, owner_id, company, situation, amount, deadline, revenue, security, promoter, orders, repayment, score)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(ownerId, ...caseValues(c));
+    .run(demoMode ? demoCaseId() : null, ownerId, ...caseValues(c));
   return Number(r.lastInsertRowid);
 }
 

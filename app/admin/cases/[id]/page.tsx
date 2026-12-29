@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { demoMode } from "@/lib/demoSession";
 import PageHead from "@/components/PageHead";
 import { ReviewForm } from "@/components/platform/Actions";
 import CaseDetail from "@/components/platform/CaseDetail";
@@ -14,7 +15,10 @@ export const metadata: Metadata = { title: "Review case" };
 export default async function ReviewCase({ params }: { params: Promise<{ id: string }> }) {
   const admin = await requireUser(["admin"]);
   const row = findCase(parseId((await params).id), admin);
-  if (!row) notFound();
+  if (!row) {
+    if (demoMode) redirect("/admin");
+    notFound();
+  }
   const owner = db().prepare(`SELECT ${userColumns} FROM users WHERE id = ?`).get(row.owner_id) as User;
   return (
     <>

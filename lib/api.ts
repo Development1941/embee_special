@@ -47,4 +47,4 @@ export function authed(req: Request, roles: Role[], fn: (user: User) => Promise<
   });
 }
 
-export const parseId = (id: string) => (/^\d{1,12}$/.test(id) ? Number(id) : 0);
+export const parseId = (id: string) => (/^\d{1,13}$/.test(id) ? Number(id) : 0);

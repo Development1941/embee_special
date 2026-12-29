@@ -1,6 +1,7 @@
 import { authed, fail, ok, parseId, readForm } from "@/lib/api";
 import { canEdit, findCase, listDocs, parseCase, readFiles, updateCase, withFiles } from "@/lib/cases";
 import { transaction } from "@/lib/db";
+import { rememberCase } from "@/lib/demoSession";
 
 export function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return authed(req, ["company", "firm"], async (user) => {
@@ -14,6 +15,7 @@ export function PUT(req: Request, { params }: { params: Promise<{ id: string }> 
       updateCase(row, input);
       return { caseId: row.id, result: row.id };
     });
+    await rememberCase(row.id);
     return ok({ next: `/dashboard/cases/${row.id}` });
   });
 }
