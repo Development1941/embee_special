@@ -21,18 +21,9 @@ Requires Node.js 22.13 or later.
 - Funds register and wait for approval.
 - Embee admins review cases and approve funds at `/admin`.
 
-Create an admin account:
+No environment variables are needed. Built-in demo accounts for Admin, Company, Advisor and Fund
+are created automatically and prefilled on `/login` (see `lib/demo.ts`). Remove them before real use.
 
-```bash
-npm run create-admin -- admin@example.com
-```
-
-Accounts, cases and documents are stored in `data/` (SQLite plus an `uploads/` folder).
-Set `DATA_DIR` to use another location. Back this folder up, and host the app on a server with a
-persistent disk for real use.
-
-### Vercel demo
-
-On Vercel without `DATA_DIR`, the app runs in demo mode. Data goes to the function's temporary
-folder, uploads are limited to 4 MB, and a notice tells visitors that entries will be cleared.
-To sign in as an admin there, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the Vercel project settings.
+Accounts, cases and documents are stored locally in `data/` (SQLite plus an `uploads/` folder).
+On Vercel, data goes to temporary storage, uploads are limited to 4 MB, and a notice tells visitors
+that entries will be cleared.
